@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
@@ -110,6 +112,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             command.contains("google") || command.contains("search") || command.contains("cari") -> openUrl("https://www.google.com", if (malay) "Baik. Membuka Google." else "Opening Google.", malay)
             command.contains("chrome") || command.contains("browser") || command.contains("pelayar") -> openUrl("https://www.google.com", if (malay) "Membuka pelayar anda." else "Opening your browser.", malay)
             command.contains("spotify") -> openUrl("https://open.spotify.com", if (malay) "Membuka Spotify." else "Opening Spotify.", malay)
+            command.contains("wifi") || command.contains("wi-fi") -> openSystemSettings(Settings.ACTION_WIFI_SETTINGS, if (malay) "Membuka tetapan Wi-Fi." else "Opening Wi-Fi settings.", malay)
+            command.contains("bluetooth") -> openSystemSettings(Settings.ACTION_BLUETOOTH_SETTINGS, if (malay) "Membuka tetapan Bluetooth." else "Opening Bluetooth settings.", malay)
+            command.contains("battery") || command.contains("bateri") -> openSystemSettings(Settings.ACTION_BATTERY_SAVER_SETTINGS, if (malay) "Membuka tetapan bateri." else "Opening battery settings.", malay)
+            command.contains("settings") || command.contains("setting") || command.contains("tetapan") || command.contains("pengaturan") -> openSystemSettings(Settings.ACTION_SETTINGS, if (malay) "Membuka tetapan telefon." else "Opening phone settings.", malay)
+            command.contains("camera") || command.contains("kamera") -> openCamera(malay)
+            command.contains("maps") || command.contains("map") || command.contains("peta") -> openUrl("https://maps.google.com", if (malay) "Membuka Google Maps." else "Opening Google Maps.", malay)
             command.contains("time") || command.contains("jam") || command.contains("masa") -> {
                 val now = SimpleDateFormat(if (malay) "h:mm a" else "h:mm a", Locale.getDefault()).format(Date())
                 reply(if (malay) "Sekarang pukul $now." else "The time is $now.", malay)
@@ -174,6 +182,22 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         reply(message, malay)
         try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         catch (_: Exception) { status.text = if (malay) "Tiada aplikasi untuk membuka pautan ini." else "No app available to open this link." }
+    }
+
+    private fun openSystemSettings(action: String, message: String, malay: Boolean) {
+        reply(message, malay)
+        try { startActivity(Intent(action)) }
+        catch (_: Exception) {
+            status.text = if (malay) "Tetapan itu tidak tersedia pada telefon ini." else "That setting is unavailable on this phone."
+        }
+    }
+
+    private fun openCamera(malay: Boolean) {
+        reply(if (malay) "Membuka kamera." else "Opening camera.", malay)
+        try { startActivity(Intent(MediaStore.ACTION_IMAGE_CAPTURE)) }
+        catch (_: Exception) {
+            status.text = if (malay) "Aplikasi kamera tidak tersedia." else "Camera app is unavailable."
+        }
     }
 
     private fun reply(message: String, malay: Boolean = false) {
