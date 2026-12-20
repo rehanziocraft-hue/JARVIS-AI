@@ -22,3 +22,13 @@ The original Python desktop project is preserved in `jarvis-main.zip`. Its deskt
 
 ## Notes
 This is an initial Android port, not a full conversational AI yet. It does not include an LLM/API backend or always-on wake-word listening. Do not put API keys or passwords in source code.
+
+## Secure AI backend (in progress)
+
+The `backend/` folder contains a small Node.js gateway for an OpenAI-compatible chat API.
+
+1. Deploy the backend on a trusted Node.js host.
+2. Add `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in the host's private environment/secrets settings.
+3. Keep real credentials out of GitHub, APK files, screenshots, and chat messages.
+
+The gateway is only a starter scaffold. The Android app is not connected to it yet, and no AI provider or hosting service has been selected. Do not deploy it publicly without adding stronger authentication and an app-specific access control mechanism.
