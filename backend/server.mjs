@@ -32,11 +32,12 @@ function allowed(ip) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const pathname = new URL(req.url || "/", "http://localhost").pathname.replace(/\\/+$/, "") || "/";
   if (req.method === "OPTIONS") return send(res, 204, {});
-  if (req.method === "GET" && req.url === "/health") {
+  if (req.method === "GET" && (pathname === "/health" || pathname === "/")) {
     return send(res, 200, { ok: true, service: "JARVIS AI gateway" });
   }
-  if (req.method !== "POST" || req.url !== "/chat") {
+  if (req.method !== "POST" || pathname !== "/chat") {
     return send(res, 404, { error: "Not found" });
   }
   if (!allowed(req.socket.remoteAddress || "unknown")) {
@@ -70,7 +71,7 @@ const server = http.createServer(async (req, res) => {
       : [];
 
     const endpoint = AI_BASE_URL.replace(/\/$/, "");
-    const upstream = await fetch(endpoint, {
+    const upstream = await fetch(`${endpoint}/chat/completions`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${AI_API_KEY}`,
