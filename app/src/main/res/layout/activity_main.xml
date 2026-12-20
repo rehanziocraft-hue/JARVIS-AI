@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="28dp"
+    android:background="#07111F">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="J.A.R.V.I.S" android:textColor="#55D6FF" android:textSize="34sp"
+        android:textStyle="bold" android:letterSpacing="0.16" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="PERSONAL VOICE ASSISTANT"
+        android:textColor="#91A9C4" android:textSize="12sp" android:letterSpacing="0.12" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="56dp"
+        android:gravity="center" android:text="Hello. JARVIS is standing by."
+        android:textColor="#EAF6FF" android:textSize="18sp" />
+    <TextView android:id="@+id/heardText" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="24dp"
+        android:gravity="center" android:text="Your voice command will appear here."
+        android:textColor="#91A9C4" android:textSize="15sp" />
+    <Button android:id="@+id/listenButton" android:layout_width="220dp"
+        android:layout_height="64dp" android:layout_marginTop="48dp"
+        android:text="🎙  TALK TO JARVIS" android:textSize="16sp"
+        android:textAllCaps="false" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="32dp" android:gravity="center"
+        android:text="Try: “Open YouTube”, “Open Google”, “What time is it?”"
+        android:textColor="#7189A4" android:textSize="12sp" />
+</LinearLayout>
