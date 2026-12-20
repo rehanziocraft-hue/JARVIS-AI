@@ -32,7 +32,7 @@ function allowed(ip) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const pathname = new URL(req.url || "/", "http://localhost").pathname.replace(/\\/+$/, "") || "/";
+  const pathname = new URL(req.url || "/", "http://localhost").pathname.replace(/\/+$/, "") || "/";
   if (req.method === "OPTIONS") return send(res, 204, {});
   if (req.method === "GET" && (pathname === "/health" || pathname === "/")) {
     return send(res, 200, { ok: true, service: "JARVIS AI gateway" });
