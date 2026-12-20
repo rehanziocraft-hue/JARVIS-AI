@@ -12,6 +12,11 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.widget.Button
 import android.widget.TextView
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,6 +28,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private lateinit var heard: TextView
     private lateinit var listenButton: Button
     private val requestAudio = 41
+    private val networkExecutor = Executors.newSingleThreadExecutor()
+    private val conversation = JSONArray()
+    private val backendUrl = "https://jarvis-ai-gateway.onrender.com/chat"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,7 +117,56 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             command.contains("hello") || command.contains("hi") || command.contains("hai") || command.contains("halo") || command.contains("helo") -> reply(if (malay) "Helo. JARVIS sedia membantu." else "Hello. JARVIS is ready to assist.", malay)
             command.contains("stop") || command.contains("berhenti") -> reply(if (malay) "Baik. Saya tunggu arahan seterusnya." else "Understood. Standing by.", malay)
             command.contains("who are you") || command.contains("siapa awak") || command.contains("siapa kamu") -> reply(if (malay) "Saya JARVIS, pembantu AI peribadi anda." else "I am JARVIS, your personal AI assistant.", malay)
-            else -> reply(if (malay) "Saya dengar: $raw. Arahan ini belum disokong." else "I heard: $raw. That command is not supported yet.", malay)
+            else -> askJarvisAI(raw, malay)
+        }
+    }
+
+
+    private fun askJarvisAI(message: String, malay: Boolean) {
+        status.text = if (malay) "JARVIS sedang berfikir..." else "JARVIS is thinking..."
+        networkExecutor.execute {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(backendUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 15000
+                    readTimeout = 35000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                }
+                val history = JSONArray()
+                val start = (conversation.length() - 8).coerceAtLeast(0)
+                for (i in start until conversation.length()) history.put(conversation.getJSONObject(i))
+                val payload = JSONObject().put("message", message).put("history", history)
+                connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+                val code = connection.responseCode
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val responseText = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = JSONObject(responseText.ifBlank { "{}" })
+                if (code !in 200..299) {
+                    val detail = json.optString("error", "Server error ($code)")
+                    runOnUiThread { reply(if (malay) "Maaf, $detail" else "Sorry, $detail", malay) }
+                } else {
+                    val answer = json.optString("reply").trim()
+                    if (answer.isBlank()) throw IllegalStateException("Empty AI response")
+                    synchronized(conversation) {
+                        conversation.put(JSONObject().put("role", "user").put("content", message))
+                        conversation.put(JSONObject().put("role", "assistant").put("content", answer))
+                        while (conversation.length() > 8) conversation.remove(0)
+                    }
+                    runOnUiThread { reply(answer, malay) }
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    reply(
+                        if (malay) "Maaf, saya tidak dapat menghubungi server sekarang. Cuba lagi nanti."
+                        else "Sorry, I can't reach the AI server right now. Please try again.",
+                        malay
+                    )
+                }
+            } finally {
+                connection?.disconnect()
+            }
         }
     }
 
@@ -142,6 +199,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         speechRecognizer?.destroy()
+        networkExecutor.shutdownNow()
         tts?.shutdown()
         super.onDestroy()
     }
